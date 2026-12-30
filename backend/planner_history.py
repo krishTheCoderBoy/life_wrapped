@@ -11,7 +11,20 @@ ADVICE = re.compile(r"^(?:please\s+)?(?:how|why|what|when|where|should|could i|c
 
 
 def allows_actions(message):
-    return bool(MUTATION.search(message) and not ADVICE.match(message.strip()))
+    request=message.strip()
+    if ADVICE.match(request) or agenda_lookup(request):
+        return False
+    planning=re.match(r"^(?:please\s+)?plan\s+(?:my\s+)?(?:day|today|tomorrow|week)\b",request,re.I)
+    return bool(MUTATION.search(request) or planning)
+
+
+def agenda_lookup(message):
+    request=message.strip()
+    return bool(
+        re.search(r"\b(?:today|tomorrow)\b",request,re.I)
+        and re.search(r"\b(?:plan|schedule|agenda)\b",request,re.I)
+        and re.match(r"^(?:please\s+)?(?:tell me|show me|what(?: is|'s)|list|read)\b",request,re.I)
+    )
 
 
 def review(records, day, now):
