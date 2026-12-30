@@ -1,0 +1,6 @@
+import {RecordItem} from "@/lib/api";
+const shapes:Record<string,string>={shoulders:"M23 32q12-10 18-4l-3 9-16 5z M59 28q6-6 18 4l1 10-16-5z",chest:"M38 36l11 2v17l-16-7z M51 38l11-2 5 12-16 7z",arms:"M23 44l10-4-7 32-11 17-4-3z M67 40l10 4 12 42-4 3-11-17z",core:"M35 51l15 7 15-7-5 26-10 7-10-7z",legs:"M38 78l11 9-6 49-7 20-5-1 4-31z M51 87l11-9 3 46 4 31-5 1-7-20z"};
+export default function MuscleGroups({rows}:{rows:RecordItem[]}){
+ const counts=new Map<string,number>();for(const r of rows.filter(r=>r.status==="completed")){const key=String(r.details["muscle group"]||"").trim().toLowerCase();if(key)counts.set(key,(counts.get(key)||0)+1)}
+ return <section><h2>Muscle groups</h2><div className="muscles"><svg role="img" aria-label="Front view of logged muscle groups" viewBox="0 0 100 165" width="95"><circle cx="50" cy="16" r="11" fill="#94a899"/>{Object.entries(shapes).map(([name,path])=><path key={name} fill={counts.has(name)?"#a96f43":"#a6b8ac"} d={path}><title>{name+": "+(counts.get(name)||0)+" sessions"}</title></path>)}</svg><div>{counts.size?Array.from(counts,([name,n])=><p key={name}>{name} · {n} sessions</p>):<p>Log a muscle group on a completed workout to see training history.</p>}</div></div></section>
+}

@@ -1,0 +1,17 @@
+node_modules/
+.next/
+.vercel/
+.env.*
+!.env.example
+*.mp4
+*.xlsx
+*.xls
+*.db
+*.db-*
+test-results/
+playwright-report/
+.env
+*.sqlite3*
+__pycache__/
+*.py[cod]
+.venv/
