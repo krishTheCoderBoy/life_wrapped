@@ -206,20 +206,16 @@
 .street-canvas .street-dot{background:#3449e7;border:3px solid white;border-radius:50%;color:white;font:bold 14px/24px system-ui;text-align:center;box-shadow:0 4px 12px #1f327658}
 .street-area output{font-size:13px;font-weight:600}
 .street-canvas .leaflet-control a{color:#19356c}
-.hero[data-hero-phase="0"]{--photo:url(/photos/morning.jpg)}
-.hero[data-hero-phase="1"]{--photo:url(/photos/day.jpg)}
-.hero[data-hero-phase="2"]{--photo:url(/photos/evening.jpg)}
-.hero[data-hero-phase="3"]{--photo:linear-gradient(#101c4b80,#061038b0),url(/photos/night.jpg)}
 .panorama[data-scene=Garden]{--photo:url(/photos/Garden.jpg)}
 .panorama[data-scene=Yoga]{--photo:url(/photos/Yoga.jpg)}
-.panorama[data-scene=Goals]{--photo:url(/photos/Plans.jpg)}
+
 .panorama[data-scene=Student]{--photo:url(/photos/Student.jpg)}
 .panorama[data-scene=Athlete]{--photo:url(/photos/Athlete.jpg)}
 .panorama[data-scene=Traveller]{--photo:url(/photos/Traveller.jpg)}
-.shell .panorama:has(.landmark),.shell .scene-wrap .hero[data-hero-phase]{background:linear-gradient(95deg,#07153599,#08193412),var(--photo) center/cover !important;background-size:cover!important;background-position:center!important}
-.shell .panorama:has(.landmark) :is(.valley,.landmark),.shell .hero .valley,.plot .plot-sun{display:none}
-.shell .mountains{background:url(/photos/Plans.jpg) center/cover}
-.mountains svg path:nth-child(-n+4){display:none}
+.shell .panorama:not([data-scene=Goals]):has(.landmark){background:linear-gradient(95deg,#07153599,#08193412),var(--photo) center/cover !important;background-size:cover!important;background-position:center!important}
+.shell .panorama:not([data-scene=Goals]):has(.landmark) :is(.valley,.landmark),.plot .plot-sun{display:none}
+
+
 .shell .postcards article{background:linear-gradient(90deg,#091d44db,#172e5144),url(/photos/Traveller.jpg) center/cover;color:white}
 .shell .postcards article :is(h2,small,p){color:white}
 .shell .plot{background:linear-gradient(#11291ccd,#163d2b77),url(/photos/sprout.jpg) center/cover;color:white}
@@ -275,4 +271,40 @@
 #today-chat [data-reset]:hover{color:var(--ink)}
 #day-priorities textarea{min-height:108px;resize:vertical}
 #day-priorities [role=alert],#plan-preview [role=alert]{color:var(--ink)}
-@media(max-width:560px){#agent-popup .agent-window-title h2{display:none}#agent-popup .agent-window-controls{gap:4px;flex-wrap:wrap}}
+@media(max-width:560px){#agent-popup .agent-window-title h2{display:none}#agent-popup .agent-window-controls{gap:4px;flex-wrap:wrap}}.well-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}
+.well-pair .panel{height:100%;margin:0;min-width:0}
+.well-pair .panel-head{flex-wrap:wrap;margin-bottom:5px}
+.well-pair .panel-head button{font-size:12px;padding:6px 10px}
+.well-pair p{color:var(--muted);margin:4px 0 18px;font-size:13px}
+.well-pair .panel-head h2{font-size:23px}
+.step-count,.sleep-dial b{font:40px Georgia;letter-spacing:-2px}
+.walk-art{display:block;width:100%;margin:12px 0 30px;background:linear-gradient(#e0eff9,#e2f7ea);border-radius:22px}
+.walk-bars{display:flex;gap:6px;position:relative;height:180px;margin-bottom:30px}
+.walk-bars small{position:absolute;text-align:right;right:0;width:100%;border-bottom:1px dashed #40c596;color:#08a475;font-size:11px}
+.walk-bars div{flex:1;position:relative}
+.walk-bars i{position:absolute;bottom:0;width:100%;min-height:5px;background:linear-gradient(#ffffff55,transparent),var(--h);border-radius:12px}
+.walk-bars span{position:absolute;top:104%;width:100%;text-align:center;color:var(--muted);font-size:11px}
+.food-chart{margin:26px auto;position:relative;display:grid;grid-template-columns:1fr 1fr;gap:5px;border-radius:50%;width:min(210px,95%);aspect-ratio:1;border:2px solid var(--line);padding:16px;box-shadow:0 5px #24336410}
+.food-chart button{position:relative;padding:0;background:color-mix(in srgb,var(--h) 16%,var(--paper));border-radius:0 100% 0 0;overflow:hidden;opacity:1}
+.food-chart button:nth-child(2){transform:rotate(90deg);grid-area:2/2}
+.food-chart button:nth-child(3){transform:rotate(180deg);grid-area:2/1}
+.food-chart button:nth-child(4){transform:rotate(270deg);grid-area:1/1}
+.food-chart button:first-child{grid-area:1/2}
+.food-chart i{position:absolute;left:0;bottom:0;width:var(--size);height:var(--size);background:var(--h);border-radius:inherit}
+.food-chart b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 4px;min-width:46px;text-align:center;border-radius:50%;background:var(--paper);pointer-events:none}
+.food-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:5px;margin-top:10px;font-size:13px}
+.food-row button{background:none;text-align:left;padding:2px;color:var(--ink);font-weight:600}
+.food-row button:first-letter{color:var(--h)}
+.food-row div{grid-column:1/-1;background:color-mix(in srgb,var(--h) 14%,transparent)}
+.food-row div,.food-row i{display:block;height:6px;border-radius:8px}
+.food-row i{background:var(--h)}
+.meal-list{display:grid;justify-items:center;align-content:center;gap:10px;min-height:225px;text-align:center}
+.sleep-dial{margin:24px auto;width:min(250px,95%);aspect-ratio:2;display:grid;place-items:end center;position:relative}
+.sleep-dial:before{content:"";position:absolute;inset:0;background:linear-gradient(95deg,#8061ff,#ffae00);border-radius:200px 200px 0 0;mask:radial-gradient(ellipse 50% 100% at bottom,transparent 88%,black 89%)}
+.night-card{background:linear-gradient(145deg,#121c3c,#27396e);color:white;border-radius:20px;margin-top:18px;padding:16px}
+.night-card svg{display:block;width:100%}
+#sleep-log{display:flex;align-items:center;gap:8px;font-size:13px}
+#sleep-log input{width:42%;margin-left:auto}
+#sleep-log button{padding:9px;border-radius:9px;background:#c6d0ff;color:#131b42}
+@media(max-width:950px){.well-pair{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.food-chart i,.walk-bars i{transform-origin:bottom left;animation:grow-food .38s ease-out}@keyframes grow-food{from{transform:scale(.5)}}}

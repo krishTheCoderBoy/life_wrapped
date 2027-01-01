@@ -1,3 +1,4 @@
+import {bindWellbeing,stepGoal} from './wellbeing.js'
 import {clearMap} from './streets.js'
 import {rangeFields,withRange,presetStart,endOf} from './time-range.js'
 import {landmark,sceneView} from './scenes.js'
@@ -132,6 +133,11 @@ function sidebarPages(){
  return [...pages.slice(0,2),[active,''],...pages.slice(2)]
 }
 function openHash(){
+ if(/^#fitness-(steps|water|gym|sports|wellness-history|plate)$/.test(location.hash)){
+  if(page!=='Health & Fitness')navigate('Health & Fitness',false)
+  document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start'})
+  return true
+ }
  const names=[...pages.map(([n])=>n),...Object.keys(shortcuts),...Object.values(collections).flatMap(Object.keys)]
  const name=names.find(n=>pageHash(n)===location.hash.slice(1))
  if(name)navigate(name,false)
@@ -284,7 +290,7 @@ function dashboard(){
  <button class="habit-log" ${action} aria-label="Update ${label}">+</button></div>`
  const fixedHabits=`<div class="habit-tiles fixed-habits">
  ${tracker('Water',water.toLocaleString()+' ml','Goal 2,000 ml','#168bdf','data-log-today="water"')}
- ${tracker('Steps',steps.toLocaleString(),'Goal 8,000','#0ba077','data-log-today="steps"')}
+ ${tracker('Steps',steps.toLocaleString(),'Goal '+stepGoal(by).toLocaleString(),'#0ba077','data-log-today="steps"')}
  ${tracker('Reading',book?bookProgress+'%':'No book',book?.title||'Start a book','#8356ff',reading?'data-pages="'+esc(reading.id)+'" title="Log 10 pages"':'data-add="book"')}
  ${tracker('Jap count',jap.toLocaleString(),'Repetitions today','#e04a91','data-log-today="jap"')}
  </div>`
@@ -300,11 +306,11 @@ function dashboard(){
  const ring=(label,value,fraction,color)=>`<div class="today-ring"><i aria-hidden="true" style="--ring:${Math.max(0,Math.min(1,fraction))*100}%;--accent:${color}"></i><b>${value}</b><small>${label}</small></div>`;
  const notePanel=panel('Day notes',`<div class="day-notes-list">${notes.map(n=>`<p>${esc(n.details.notes||n.title)}</p>`).join('')||empty('No notes yet.')}</div><form id="day-note"><label>Quick note<input name="note" maxlength="300" required placeholder="Jot a note"></label><button class="primary">Save note</button></form>`);
  const focusSessions=daily.filter(r=>r.kind==='wellness'&&r.details.metric==='focus'&&r.status==='completed').length;
- const summary=panel('Today so far',`<div class="today-rings">${ring('Water',water+' ml',water/2000,'#198de1')}${ring('Steps',steps.toLocaleString(),steps/8000,'#0ba077')}${ring('Focus',focusSessions,focusSessions/4,'#795af4')}${ring('Habits',countDone(habits)+'/'+habits.length,habits.length?countDone(habits)/habits.length:0,'#e64b79')}</div>`);
+ const summary=panel('Today so far',`<div class="today-rings">${ring('Water',water+' ml',water/2000,'#198de1')}${ring('Steps',steps.toLocaleString(),steps/stepGoal(by),'#0ba077')}${ring('Focus',focusSessions,focusSessions/4,'#795af4')}${ring('Habits',countDone(habits)+'/'+habits.length,habits.length?countDone(habits)/habits.length:0,'#e64b79')}</div>`);
 
  return `<div class="today-studio"><div class="today-main">
  <div class="scene-wrap">${hero()}<div class="scene-agenda schedule-dial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51" fill="none" stroke="#ffffff38" stroke-width="6"/>${segments}<circle cx="60" cy="9" r="3.5" id="dial-now" fill="#fff" stroke="#e65380" stroke-width="2" transform="rotate(${180+clock/4} 60 60)"/></svg><div class="hours" aria-hidden="true"><b>12</b><b>18</b><b>00</b><b>06</b></div><small data-dial-state>Live schedule</small><strong data-dial-title></strong><span data-dial-count></span><small data-dial-time></small><button class="link" data-nav="Calendar">Open calendar &rarr;</button></div></div>
- <div class="daily-metrics">${metric('Water',water+' ml',Math.max(0,2000-water)+' ml to go',`<div class="mini-flask"><i style="height:${Math.min(100,water/20)}%"></i></div><button id="today-water" class="metric-plus" aria-label="Log 250 ml of water" title="Log 250 ml of water">+</button>`)}${metric('Steps',steps.toLocaleString(),Math.max(0,8000-steps).toLocaleString()+' to go',`<div class="step-fill"><i style="width:${Math.min(100,steps/80)}%"></i></div><button id="today-steps" class="metric-plus" aria-label="Log 1,000 steps" title="Log 1,000 steps">+</button><button class="link" data-nav="Wellness">Wellness &rarr;</button>`)}${metric('Reading',reading?esc(Number(reading.details.progress)||0)+'%':'&mdash;',reading?esc(reading.title):'No active book',`${reading?`<button class="metric-plus" data-pages="${esc(reading.id)}" title="Log 10 pages">+10</button>`:''}<button class="link" data-nav="Library">Library &rarr;</button>`)}${metric('Bills due',attention.filter(r=>r.kind==='bill'||r.kind==='subscription').length,due?esc(due.title):'No bills due','<button class="link" data-nav="Money">Money &rarr;</button>')}${metric('Coming up',coming?esc(fmtDate(coming.day)):'&mdash;',coming?esc(coming.title):'Nothing scheduled','<button class="link" data-nav="Calendar">Calendar &rarr;</button>')}</div>
+ <div class="daily-metrics">${metric('Water',water+' ml',Math.max(0,2000-water)+' ml to go',`<div class="mini-flask"><i style="height:${Math.min(100,water/20)}%"></i></div><button id="today-water" class="metric-plus" aria-label="Log 250 ml of water" title="Log 250 ml of water">+</button>`)}${metric('Steps',steps.toLocaleString(),Math.max(0,stepGoal(by)-steps).toLocaleString()+' to go',`<div class="step-fill"><i style="width:${Math.min(100,steps*100/stepGoal(by))}%"></i></div><button id="today-steps" class="metric-plus" aria-label="Log 1,000 steps" title="Log 1,000 steps">+</button><button class="link" data-nav="Wellness">Wellness &rarr;</button>`)}${metric('Reading',reading?esc(Number(reading.details.progress)||0)+'%':'&mdash;',reading?esc(reading.title):'No active book',`${reading?`<button class="metric-plus" data-pages="${esc(reading.id)}" title="Log 10 pages">+10</button>`:''}<button class="link" data-nav="Library">Library &rarr;</button>`)}${metric('Bills due',attention.filter(r=>r.kind==='bill'||r.kind==='subscription').length,due?esc(due.title):'No bills due','<button class="link" data-nav="Money">Money &rarr;</button>')}${metric('Coming up',coming?esc(fmtDate(coming.day)):'&mdash;',coming?esc(coming.title):'Nothing scheduled','<button class="link" data-nav="Calendar">Calendar &rarr;</button>')}</div>
  ${dayPlan.summary(timed,occupied,`<div class="hours-label"><b>Busy hours</b><span>${timed.length} blocks &middot; ${occupied.reduce((sum,n)=>sum+n,0)} min planned</span></div><div class="day-load">${occupied.map((n,h)=>`<span data-hour="${h}" title="${h}:00 - ${n} scheduled minutes" style="--load:${n/60}"><i></i>${h%4===0?h: ''}</span>`).join('')}</div>`)}
  ${agenda.some(r=>dayMinute(r.details.time)===null)?panel('All day',agenda.filter(r=>dayMinute(r.details.time)===null).map(row).join('')):''}
  <div class="split">${panel("Today's list",`<small class="muted">${countDone(tasks)} of ${tasks.length} done &middot; ${pending.reduce((a,t)=>a+(Number(t.details.duration)||30),0)} min left</small><progress class="task-completion"  max="${tasks.length||1}" value="${countDone(tasks)}"></progress><form id="fast-task"><input required maxlength="160" placeholder="Add a task and press Enter..." aria-label="New task"><button class="secondary">Add</button></form><div class="priority-list">${tasks.length?priorityList([...pending,...tasks.filter(r=>r.status==='completed')]):empty('No tasks today.')}</div>`,'<button class="link" data-add="task">+ Task</button>')}${focus.markup()}</div>
@@ -456,7 +462,7 @@ function bindToday(){
   }
  }
  quickLog('#today-water','Glass of water',{amount:250,unit:'ml',metric:'hydration'},'.mini-flask i','height',2000);
- quickLog('#today-steps','Steps logged',{amount:1000,unit:'steps',metric:'steps'},'.step-fill i','width',8000);
+ quickLog('#today-steps','Steps logged',{amount:1000,unit:'steps',metric:'steps'},'.step-fill i','width',stepGoal(by));
  document.querySelectorAll('[data-log-today]').forEach(button=>button.onclick=()=>{
   const metric=button.dataset.logToday
   const [title,unit,amount]={water:['Water','ml',250],steps:['Steps','steps',1000],jap:['Jap count','repetitions',1]}[metric]
@@ -1208,6 +1214,7 @@ function bindWorkspace(){
  }
 
  bindHealth({data,api,load,render,today,toast})
+ bindWellbeing({data,api,load,render,today,toast})
  syncTheme()
  if($('#week-toggle'))$('#week-toggle').onclick=()=>{weekMode=!weekMode;render()};
  if($('#jump-today'))$('#jump-today').onclick=()=>{month=new Date();selectedDay=today();render()};
@@ -1219,10 +1226,10 @@ function bindWorkspace(){
  };
 }
 function fitnessPage(){
- const links=[['Footsteps','steps'],['Water','water'],['Gym','gym'],['Sports','sports'],['Wellness history','wellness-history']]
+ const links=[['Footsteps','steps'],['Water','water'],['Gym','gym'],['Sports','sports'],['Wellness','wellness-history'],["Today's plate",'plate']]
  const shortcuts=links.map(([label,id])=>`<a class="secondary" href="#fitness-${id}">${label}</a>`).join(' ')
  const history=(kind)=>by(kind).map(cardEntry).join('')||empty('No entries yet.')
- return heading('HEALTH','Health & Fitness','', '<button class="primary" data-add="wellness">+ Wellness metric</button>')+
+ return heading('HEALTH','Look after you, today','Water, movement, sleep and meals in one place.', '<button class="primary" data-add="wellness">+ Wellness metric</button>')+
   `<nav class="fitness-shortcuts" aria-label="Health and fitness sections">${shortcuts}</nav>`+
   health({by,today,localDate,panel,esc},false)+panel('Workout history',history('workout'))+
   `<div id="fitness-sports">${panel('Sports',history('sport'),'<button class="primary" data-add="sport">+ Activity</button>')}</div>

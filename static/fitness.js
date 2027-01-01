@@ -1,3 +1,4 @@
+import {wellbeing,stepGoal} from './wellbeing.js'
 const colors={Chest:'#eb4869',Shoulders:'#df9400',Arms:'#805aff',Core:'#0aa473',Legs:'#3852ec',Back:'#2196e4'}
 function targets(r){
  const saved=r.details.targets ?? r.details['muscle group']
@@ -40,11 +41,13 @@ export function health({by,today,localDate,panel,esc},gymOnly){
  const dates=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()+i-6);return d})
  const values=dates.map(d=>by('wellness',localDate(d)).filter(r=>String(r.details.unit).toLowerCase()==='steps').reduce((a,r)=>a+(Number(r.details.amount)||0),0))
  const water=by('wellness',today()).filter(r=>r.details.metric==='hydration').reduce((a,r)=>a+(Number(r.details.amount)||0),0)
- const rings=[['Water',water,2000,'#2094e4'],['Steps',values[6],8000,'#09a275'],['Sets',done,all.length,'#eb4869']]
+ const rings=[['Water',water,2000,'#2094e4'],['Steps',values[6],stepGoal(by),'#09a275'],['Sets',done,all.length,'#eb4869']]
  const summary=`<div class="health-rings">${rings.map(([label,value,max,tone])=>`<div><i style="--tone:${tone};--fill:${max?Math.min(100,value*100/max):0}%">${max?Math.min(100,Math.round(value*100/max)):0}%</i>${label}</div>`).join('')}</div>`
  const hydration=panel('Water',`<div class="hydrate"><small>${water/250} of 8 glasses</small><div class="water-vessel"><i style="height:${Math.min(100,water/20)}%"></i><b>${water} ml</b></div><button class="primary" data-log="water">+ 250 ml</button></div>`)
- const footsteps=panel('Footsteps',`<div class="walking"><div><strong>${values[6].toLocaleString()}</strong> / 8,000 steps<progress value="${values[6]}" max="8000"></progress><form id="walk"><input aria-label="Steps to add" type="number" min="1" max="100000" required value="1000"><button class="primary">+ Steps</button></form></div>${chart(values,dates.map(d=>d.toLocaleDateString('en',{weekday:'short'})),8000)}</div>`)
- return summary+`<div id="fitness-steps">${footsteps}</div><div class="health-grid"><div id="fitness-water">${hydration}</div><div id="fitness-gym">${gym}</div></div>`
+ const {steps,plate,menu,sleep}=wellbeing({by,today,localDate,panel,esc})
+ return summary+`<div class="health-grid"><div id="fitness-water">${hydration}</div><div id="fitness-gym">${gym}</div></div>
+ <div class="well-pair"><div id="fitness-steps">${steps}</div>${sleep}</div>
+ <div class="well-pair" id="fitness-plate">${plate}${menu}</div>`
 
 }
 export function bindHealth({data,api,load,render,today,toast}){
