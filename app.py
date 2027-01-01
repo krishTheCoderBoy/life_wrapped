@@ -164,6 +164,20 @@ def logout(req:Request,res:Response):
 @app.get('/api/me')
 def me(req:Request):
     u=user(req); return {'name':u['name'],'email':u['email'],'demo':u['email'].endswith('@example.invalid'),'providers':{p:bool(os.getenv(p.upper()+'_API_KEY') and os.getenv(p.upper()+'_MODEL')) for p in ['groq','openrouter']}}
+@app.get('/api/session')
+def session_state(req: Request):
+    # A visitor opening the sign-in screen is a normal logged-out state.
+    try:
+        return {'account': me(req)}
+    except HTTPException as error:
+        if error.status_code != 401:
+            raise
+    result = {'account': None}
+    if req.url.hostname in ('localhost', '127.0.0.1', '::1'):
+        result['storage'] = 'SQLite' if engine.dialect.name == 'sqlite' else 'PostgreSQL'
+    return result
+
+
 @app.get('/api/entries')
 def get_entries(req:Request): return entries(user(req)['id'])
 @app.post('/api/entries')
@@ -251,6 +265,25 @@ def conversation(uid, assistant=False):
         return list(reversed(connection.execute(text(
             f'SELECT role, body AS text, provider FROM messages WHERE uid=:uid AND {condition} ORDER BY id DESC LIMIT 24'
         ),{'uid':uid}).mappings().all()))
+
+
+@app.delete('/api/chat/history')
+def reset_chat(req: Request):
+    uid = user(req)['id']
+    with db() as connection:
+        connection.execute(messages.delete().where(
+            messages.c.uid == uid, messages.c.provider.like('chat:%')))
+    return {'cleared': True}
+
+
+@app.delete('/api/agent/history')
+def reset_agent(req: Request):
+    uid = user(req)['id']
+    with db() as connection:
+        connection.execute(messages.delete().where(
+            messages.c.uid == uid, ~messages.c.provider.like('chat:%')))
+        connection.execute(text('DELETE FROM proposals WHERE uid=:uid'), {'uid': uid})
+    return {'cleared': True}
 
 
 @app.get('/api/chat/history')
